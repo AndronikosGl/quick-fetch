@@ -5,7 +5,7 @@ A Java GUI-based Neofetch application that supports showing info for up to 44 di
 ## Features
 - Shows system info for most Linux distros as well as FreeBSD, NetBSD, OpenBSD and Oracle Solaris
 - Animated dark and light mode toggle
-- Animated one-click screenshot button for specs
+- Animated one-click screenshot button for specs to clipboard
 - Boot time display (Linux only)
 - Consistent modern flat UI that doesn’t rely on any Look and Feel
 - Using the `-noani` flag from the commandline will launch the app with ui animations disabled. This helps with performance in old hardware
