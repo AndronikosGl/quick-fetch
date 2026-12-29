@@ -36,9 +36,6 @@ import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import janimator.JAnimator;
 import java.awt.AWTException;
-import java.awt.Point;
-import java.awt.Rectangle;
-import java.awt.Robot;
 import java.awt.SystemTray;
 import java.awt.Toolkit;
 import java.awt.TrayIcon;
@@ -138,14 +135,10 @@ public final class main extends javax.swing.JFrame {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/gentoo.png")));
             } else if (osname.toLowerCase().contains("kde")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/kdeneon.png")));
-            } else if (osname.toLowerCase().contains("kubuntu")) {
-                logo.setIcon(new ImageIcon(main.class.getResource("distrologos/kubuntu.png")));
             } else if (osname.toLowerCase().contains("lfs")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/lfs.png")));
             } else if (osname.toLowerCase().contains("lite")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/linuxlite.png")));
-            } else if (osname.toLowerCase().contains("lubuntu")) {
-                logo.setIcon(new ImageIcon(main.class.getResource("distrologos/lubuntu.png")));
             } else if (osname.toLowerCase().contains("manjaro")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/manjoro.png")));
             } else if (osname.toLowerCase().contains("mint")) {
@@ -176,14 +169,21 @@ public final class main extends javax.swing.JFrame {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/tails.png")));
             } else if (osname.toLowerCase().contains("tinycore")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/tinycore.png")));
-            } else if (osname.toLowerCase().contains("mate") && osname.toLowerCase().contains("ubuntu")) {
-                logo.setIcon(new ImageIcon(main.class.getResource("distrologos/ubuntu-mate.png")));
             } else if (osname.toLowerCase().contains("ubuntu")) {
-                logo.setIcon(new ImageIcon(main.class.getResource("distrologos/ubuntu.png")));
+                String de = (sysInfo != null && sysInfo[11] != null) ? sysInfo[11].toLowerCase() : "";
+                if (de.contains("mate")) {
+                    logo.setIcon(new ImageIcon(main.class.getResource("distrologos/ubuntu-mate.png")));
+                } else if (de.contains("kde") || de.contains("plasma")) {
+                    logo.setIcon(new ImageIcon(main.class.getResource("distrologos/kubuntu.png")));
+                } else if (de.contains("xfce")) {
+                    logo.setIcon(new ImageIcon(main.class.getResource("distrologos/xubuntu.png")));
+                } else if (de.contains("lxqt") || de.contains("lxde")) {
+                    logo.setIcon(new ImageIcon(main.class.getResource("distrologos/lubuntu.png")));
+                } else {
+                    logo.setIcon(new ImageIcon(main.class.getResource("distrologos/ubuntu.png")));
+                }
             } else if (osname.toLowerCase().contains("void")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/void.png")));
-            } else if (osname.toLowerCase().contains("xubuntu")) {
-                logo.setIcon(new ImageIcon(main.class.getResource("distrologos/xubuntu.png")));
             } else if (osname.toLowerCase().contains("zorin")) {
                 logo.setIcon(new ImageIcon(main.class.getResource("distrologos/zorin.png")));
             } else {
@@ -257,7 +257,21 @@ public final class main extends javax.swing.JFrame {
             String[] cmd = {"/bin/bash", "-c", "awk -F= '/^NAME=/{gsub(/\"/, \"\", $2); n=$2} /^VERSION_ID=/{gsub(/\"/, \"\", $2); v=$2} END{print (v ? n \" \" v : n)}' /etc/os-release"};
             proc = Runtime.getRuntime().exec(cmd);
             buff = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-            info[0] = buff.readLine().replace("NAME=", "");
+            String rawOs = buff.readLine();
+            info[0] = (rawOs != null) ? rawOs.replace("NAME=", "") : "Linux";
+
+            if (info[0] != null && info[0].toLowerCase().startsWith("ubuntu")) {
+                String de = (info[11] != null) ? info[11].toLowerCase() : "";
+                if (de.contains("mate")) {
+                    info[0] = info[0].replaceFirst("(?i)^Ubuntu", "Ubuntu MATE");
+                } else if (de.contains("kde") || de.contains("plasma")) {
+                    info[0] = info[0].replaceFirst("(?i)^Ubuntu", "Kubuntu");
+                } else if (de.contains("xfce")) {
+                    info[0] = info[0].replaceFirst("(?i)^Ubuntu", "Xubuntu");
+                } else if (de.contains("lxqt") || de.contains("lxde")) {
+                    info[0] = info[0].replaceFirst("(?i)^Ubuntu", "Lubuntu");
+                }
+            }
             Process cpu = Runtime.getRuntime().exec(new String[]{"sh", "-c", "lscpu | grep 'Model name' | awk -F: '{print $2}' "});
             BufferedReader buff2 = new BufferedReader(new InputStreamReader(cpu.getInputStream()));
             info[6] = buff2.readLine().trim();
@@ -514,7 +528,7 @@ public final class main extends javax.swing.JFrame {
             entries.add("  \"Disk\": \"" + escapeJson(sysInfo[8]) + "\"");
         }
         if (variant.isSelected()) {
-            entries.add("  \"Variant ID\": \"" + escapeJson(sysInfo[9]) + "\"");
+            entries.add("  \"GPU\": \"" + escapeJson(sysInfo[9]) + "\"");
         }
         if (URL.isSelected()) {
             entries.add("  \"Distribution URL\": \"" + escapeJson(sysInfo[10]) + "\"");
@@ -682,25 +696,6 @@ public final class main extends javax.swing.JFrame {
         setDistroLogo();
 
         refreshContent();
-
-        Content.setText("<html>"
-                + (osname.isSelected() ? line("OS:", sysInfo[0]) : "")
-                + (kernel.isSelected() ? line("Kernel:", sysInfo[1]) : "")
-                + (host.isSelected() ? line("Host:", sysInfo[2]) : "")
-                + (shell.isSelected() ? line("Shell:", sysInfo[3]) : "")
-                + (scrres.isSelected() ? line("Resolution:", sysInfo[4]) : "")
-                + (ram.isSelected() ? line("RAM:", sysInfo[5]) : "")
-                + (cpu.isSelected() ? line("CPU:", sysInfo[6]) : "")
-                + (disk.isSelected() ? line("Disk:", sysInfo[8]) : "")
-                + (variant.isSelected() ? line("GPU:", sysInfo[9]) : "")
-                + (URL.isSelected() ? line("Distribution URL:", sysInfo[10]) : "")
-                + (DE.isSelected() ? line("Desktop Environment:", sysInfo[11]) : "")
-                + (codename.isSelected() ? line("Codename:", sysInfo[12]) : "")
-                + (pkg.isSelected() ? line("System Packages:", sysInfo[13]) : "")
-                + (BIOSVer.isSelected() ? line("BIOS Version:", sysInfo[14]) : "")
-                + (detheme.isSelected() ? line("Theme:", sysInfo[15]) : "")
-                + (icontheme.isSelected() ? line("Icon Theme:", sysInfo[16]) : "")
-                + "</html>");
 
         if (forbidani == false) {
             SwingUtilities.invokeLater(() -> fadeIntext(theme));
@@ -1682,7 +1677,7 @@ public final class main extends javax.swing.JFrame {
         }
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // Variables declaration - do not modify                     
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox BIOSVer;
