@@ -12,6 +12,7 @@ A Java GUI-based Neofetch application that supports showing info for up to 44 di
 - Using the flag `-infodump` from the commandline, the app is able to run in a CLI only form without any GUI. It prints the system info you previously selected, in a JSON format and then exits.
 - Edit option that allows user to configure what info feilds the app displays. Once hit apply, the choices are saved else hitting reset will reset the choices back to the default layout.
 - Theme and choices are being saved using the built in Java Preferences API without relying on any config file.
+- The UI uses drawing and embeded image assets inside the jar making it modern without relying on any external library or look and feel which helps it being more lightweight
 
 **NOTE:** The boot time function is only available on Linux. On BSD and Solaris, it will display "Unavailable".
 
