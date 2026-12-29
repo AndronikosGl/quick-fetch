@@ -8,7 +8,11 @@ A Java GUI-based Neofetch application that supports showing info for up to 44 di
 - Animated one-click screenshot button for specs
 - Boot time display (Linux only)
 - Consistent modern flat UI that doesn’t rely on any Look and Feel
-  
+- Using the `-noani` flag from the commandline will launch the app with ui animations disabled. This helps with performance in old hardware
+- Using the flag `-infodump` from the commandline, the app is able to run in a CLI only form without any GUI. It prints the system info you previously selected, in a JSON format and then exits.
+- Edit option that allows user to configure what info feilds the app displays. Once hit apply, the choices are saved else hitting reset will reset the choices back to the default layout.
+- Theme and choices are being saved using the built in Java Preferences API without relying on any config file.
+
 **NOTE:** The boot time function is only available on Linux. On BSD and Solaris, it will display "Unavailable".
 
 
