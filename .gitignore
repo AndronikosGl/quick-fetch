@@ -1,4 +1,4 @@
-save.sh
-/nbproject/private/
 /build/
 /dist/
+/nbproject/private/
+*.class
